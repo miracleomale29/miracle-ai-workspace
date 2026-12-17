@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f5f0">
+<title>Miracle AI</title>
+<style>
+:root{--bg:#f7f5f0;--panel:#fff;--ink:#24231f;--muted:#77746d;--line:#e8e4dc;--accent:#b45d45;--soft:#f2eee7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.app{min-height:100dvh;display:flex;flex-direction:column;max-width:900px;margin:auto}
+header{height:64px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(247,245,240,.94);position:sticky;top:0;z-index:2}
+.brand{font-family:Georgia,serif;font-size:22px;letter-spacing:-.5px}.brand span{color:var(--accent)}
+button,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 13px}
+button.primary{background:var(--ink);color:white;border-color:var(--ink)}button:disabled{opacity:.5;cursor:wait}
+main{flex:1;padding:24px 18px 18px;display:flex;flex-direction:column}
+.welcome{margin:auto auto 24px;text-align:center;max-width:600px}.welcome h1{font:40px/1.12 Georgia,serif;font-weight:400;margin:0 0 12px}.welcome p{color:var(--muted);margin:0}
+#messages{width:100%;max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.msg{padding:15px 17px;border-radius:17px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#ebe5da}.assistant{align-self:flex-start;background:var(--panel);border:1px solid var(--line)}
+.meta{font-size:12px;color:var(--muted);margin-bottom:6px}
+.composer-wrap{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 18%);padding:18px 18px 22px}
+.composer{max-width:720px;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px;box-shadow:0 8px 30px #342d2010}
+textarea{display:block;width:100%;resize:vertical;min-height:68px;max-height:220px;border:0;outline:0;background:transparent;padding:8px;color:var(--ink)}
+.controls{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:4px}
+select{border:1px solid var(--line);background:var(--soft);padding:9px;border-radius:10px;color:var(--ink);max-width:100%}
+.status{max-width:720px;margin:8px auto 0;color:var(--muted);font-size:12px;width:100%}
+@media(max-width:520px){main{padding-top:18px}.welcome h1{font-size:34px}.msg{max-width:100%}.controls{gap:6px}.controls select{flex:1;min-width:130px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">Miracle <span>AI</span></div><button id="newChat">＋ New chat</button></header>
+<main>
+<section class="welcome" id="welcome"><h1>What shall we work on?</h1><p>A thoughtful AI workspace for writing, research and ideas.</p></section>
+<section id="messages" aria-live="polite"></section>
+</main>
+<div class="composer-wrap">
+<div class="composer">
+<textarea id="prompt" placeholder="Message Miracle AI..." rows="2"></textarea>
+<div class="controls">
+<select id="provider" aria-label="AI provider">
+<option value="auto">Auto (try available providers)</option>
+<option value="gemini">Gemini</option>
+<option value="groq">Groq</option>
+<option value="openrouter">OpenRouter</option>
+</select>
+<button class="primary" id="send">Send ↑</button>
+</div></div>
+<div class="status" id="status">Connected to Miracle AI backend. Choose Auto or a provider and send a message.</div>
+</div>
+</div>
+<script>
+const messagesEl=document.getElementById('messages'), promptEl=document.getElementById('prompt');
+let history=[];
+const WORKER_URL='https://miracle-a-api.miracleomale29.workers.dev';
+function addMessage(role,content,provider=''){
+ const box=document.createElement('div');box.className='msg '+role;
+ if(provider){const meta=document.createElement('div');meta.className='meta';meta.textContent=provider;box.appendChild(meta)}
+ const body=document.createElement('div');body.textContent=content;box.appendChild(body);messagesEl.appendChild(box);
+ box.scrollIntoView({behavior:'smooth',block:'end'});
+}
+async function send(){
+ const text=promptEl.value.trim();if(!text)return;
+ history.push({role:'user',content:text});addMessage('user',text);promptEl.value='';
+ const btn=document.getElementById('send');btn.disabled=true;document.getElementById('status').textContent='Thinking…';
+ try{
+  const res=await fetch(WORKER_URL+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,provider:document.getElementById('provider').value})});
+  const data=await res.json();if(!res.ok)throw new Error(data.error||'Request failed');
+  history.push({role:'assistant',content:data.reply});addMessage('assistant',data.reply,data.provider||'AI');
+  document.getElementById('status').textContent='Answered by '+(data.provider||'AI')+'.';
+ }catch(e){history.pop();document.getElementById('status').textContent='Error: '+e.message;addMessage('assistant','I could not complete that request. '+e.message)}
+ finally{btn.disabled=false;promptEl.focus()}
+}
+document.getElementById('send').addEventListener('click',send);
+promptEl.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+document.getElementById('newChat').addEventListener('click',()=>{history=[];messagesEl.innerHTML='';document.getElementById('status').textContent='New conversation.';promptEl.focus()});
+</script>
+</body></html>
