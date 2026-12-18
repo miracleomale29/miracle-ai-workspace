@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f6f2">
+<title>Miracle AI — Your AI workspace</title>
+<style>
+:root{--bg:#f7f6f2;--surface:#fff;--surface2:#f0eee8;--ink:#25251f;--muted:#77776e;--line:#e7e5dc;--accent:#a85e45;--accent2:#ead8cf;--shadow:0 14px 40px #29251b0d}
+[data-theme="dark"]{--bg:#171815;--surface:#22241f;--surface2:#2c2e28;--ink:#f2f0e9;--muted:#aaa99e;--line:#393b34;--accent:#e0a18a;--accent2:#47342d;--shadow:0 14px 40px #0004}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,select,textarea,input{font:inherit}button{cursor:pointer;color:inherit}.shell{min-height:100dvh;display:grid;grid-template-columns:252px minmax(0,1fr)}
+.sidebar{background:var(--surface);border-right:1px solid var(--line);padding:22px 15px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100dvh}
+.brand{font:26px/1.1 Georgia,serif;letter-spacing:-.7px;padding:5px 10px}.brand span{color:var(--accent)}
+.newchat{border:0;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;text-align:left}
+.navlabel{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);padding:0 10px 7px}
+.nav{display:grid;gap:4px}.nav button{border:0;background:transparent;text-align:left;padding:10px 12px;border-radius:10px;color:var(--muted);display:flex;gap:11px;align-items:center}
+.nav button.active,.nav button:hover{background:var(--surface2);color:var(--ink)}.ico{width:20px;text-align:center;font-size:17px}
+.sidebottom{margin-top:auto;display:grid;gap:8px}.profile{border-top:1px solid var(--line);padding:15px 9px 0;display:flex;align-items:center;gap:10px;font-size:13px}.avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--accent2);color:var(--accent);font-weight:700}
+.main{min-width:0;display:flex;flex-direction:column;min-height:100dvh}.topbar{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:color-mix(in srgb,var(--bg) 90%,transparent);position:sticky;top:0;z-index:3;backdrop-filter:blur(12px)}
+.top-title{font-weight:650}.top-actions{display:flex;gap:8px}.iconbtn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 11px}
+.content{width:min(900px,100%);margin:0 auto;padding:34px 26px 20px;flex:1;display:flex;flex-direction:column}
+.welcome{margin:7vh auto 34px;text-align:center;max-width:650px}.eyebrow{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}.welcome h1{font:clamp(34px,5vw,52px)/1.1 Georgia,serif;font-weight:400;letter-spacing:-1.5px;margin:12px 0}.welcome p{color:var(--muted);margin:0}
+.quickgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 auto 26px;width:min(620px,100%)}
+.quick{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:14px;text-align:left;box-shadow:var(--shadow)}.quick strong{display:block;margin-bottom:3px}.quick small{color:var(--muted)}
+#messages{width:min(760px,100%);margin:0 auto;display:flex;flex-direction:column;gap:17px;padding-bottom:24px}
+.msg{max-width:94%;padding:14px 17px;border-radius:17px;white-space:pre-wrap;overflow-wrap:anywhere}.msg.user{align-self:flex-end;background:var(--surface2)}.msg.assistant{align-self:flex-start;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}.meta{font-size:11px;color:var(--muted);margin-bottom:7px;font-weight:650}
+.composer-wrap{position:sticky;bottom:0;padding:15px 24px 20px;background:linear-gradient(transparent,var(--bg) 20%)}
+.composer{width:min(760px,100%);margin:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:11px;box-shadow:var(--shadow)}
+textarea{display:block;width:100%;min-height:68px;max-height:220px;resize:vertical;border:0;outline:0;background:transparent;color:var(--ink);padding:8px}
+.composerfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.lefttools,.righttools{display:flex;align-items:center;gap:7px}
+select,.softbtn{border:1px solid var(--line);background:var(--surface2);color:var(--ink);padding:8px 10px;border-radius:10px}.send{border:0;background:var(--ink);color:var(--bg);padding:9px 17px;border-radius:11px;font-weight:650}.send:disabled{opacity:.5}
+.status{width:min(760px,100%);margin:7px auto 0;color:var(--muted);font-size:11px}
+.toolpanel{display:none;width:min(760px,100%);margin:0 auto 20px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}.toolpanel.show{display:block}.toolpanel h2{font:26px Georgia,serif;font-weight:400;margin:0 0 6px}.toolpanel p{color:var(--muted);margin:0 0 14px}.toolrow{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.toolrow input[type=file]{max-width:100%}.notice{font-size:12px;color:var(--muted);margin-top:12px}.pill{display:inline-block;background:var(--accent2);color:var(--accent);padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700}
+
+.authgate{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}
+.authcard{width:min(440px,100%);background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:var(--shadow)}
+.authbrand{font:30px Georgia,serif;margin-bottom:8px}.authbrand span{color:var(--accent)}
+.authcard h1{font:30px Georgia,serif;font-weight:400;margin:18px 0 5px}.authcard p{color:var(--muted);margin:0 0 18px}
+.authfield{display:grid;gap:6px;margin:12px 0}.authfield label{font-size:13px;color:var(--muted)}.authfield input{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink)}
+.authactions{display:grid;gap:9px;margin-top:16px}.authactions button{padding:12px;border-radius:11px}.authprimary{background:var(--ink);color:var(--bg);border:0;font-weight:700}.authsecondary{background:var(--surface2);border:1px solid var(--line)}
+.authlinks{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}.authlinks button{background:none;border:0;color:var(--accent);padding:4px;text-decoration:underline}
+.authmessage{font-size:13px;color:var(--muted);margin-top:13px;min-height:20px;overflow-wrap:anywhere}.authmessage.error{color:#c44}.authhidden{display:none!important}
+.account-actions{display:flex;gap:7px;align-items:center;margin-left:auto}.account-email{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px}
+
+.mobilemenu{display:none}
+@media(max-width:760px){.shell{display:block}.sidebar{position:fixed;z-index:10;left:-270px;top:0;width:252px;transition:left .2s;box-shadow:var(--shadow)}.sidebar.open{left:0}.mobilemenu{display:inline-block}.topbar{padding:0 14px}.content{padding:22px 15px}.welcome{margin:5vh auto 27px}.quickgrid{gap:8px}.quick{padding:12px}.composer-wrap{padding:12px 12px 16px}.msg{max-width:100%}.righttools{margin-left:auto}}
+@media(max-width:390px){.quickgrid{grid-template-columns:1fr}.lefttools{width:100%}.lefttools select{flex:1}}
+</style>
+</head>
+<body>
+<section class="authgate" id="authGate">
+ <div class="authcard">
+  <div class="authbrand">Miracle <span>AI</span></div>
+  <div class="eyebrow">Your personal AI workspace</div>
+  <h1 id="authHeading">Welcome back</h1>
+  <p id="authDescription">Sign in to continue to your workspace.</p>
+  <form id="authForm">
+   <div class="authfield"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+   <div class="authfield" id="passwordField"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required></div>
+   <div class="authactions"><button class="authprimary" id="authSubmit" type="submit">Sign in</button></div>
+  </form>
+  <div class="authlinks"><button type="button" id="authToggle">Create an account</button><button type="button" id="forgotPassword">Forgot password?</button></div>
+  <div class="authmessage" id="authMessage" role="status"></div>
+  <div class="notice">Email/password accounts use the confirmation settings configured in Supabase. Google sign-in is not connected yet.</div>
+ </div>
+</section>
+<div class="shell" id="appShell" style="visibility:hidden">
+<aside class="sidebar" id="sidebar">
+ <div class="brand">Miracle <span>AI</span></div>
+ <button class="newchat" id="newChat">＋ &nbsp; New conversation</button>
+ <div><div class="navlabel">Workspace</div><nav class="nav" id="nav">
+  <button class="active" data-tool="chat"><span class="ico">✳</span> AI Chat</button>
+  <button data-tool="image"><span class="ico">▧</span> Image Studio</button>
+  <button data-tool="ebook"><span class="ico">▤</span> Ebook Writer</button>
+  <button data-tool="research"><span class="ico">⌕</span> Deep Research</button>
+  <button data-tool="pdf"><span class="ico">▱</span> PDF Assistant</button>
+ </nav></div>
+ <div class="sidebottom">
+  <button class="softbtn" id="themeToggle">◐ &nbsp; Toggle appearance</button>
+  <div class="profile"><div class="avatar" id="userAvatar">M</div><div style="min-width:0"><strong id="userLabel">Miracle AI</strong><br><span class="account-email" id="userEmail">Not signed in</span></div><div class="account-actions"><button class="softbtn" id="signOutBtn" type="button">Sign out</button></div></div>
+ </div>
+</aside>
+<section class="main">
+ <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="iconbtn mobilemenu" id="menuBtn">☰</button><div class="top-title" id="pageTitle">AI Chat</div></div><div class="top-actions"><span class="pill">MULTI-MODEL</span></div></header>
+ <main class="content">
+  <section class="welcome" id="welcome"><div class="eyebrow">Your creative workspace</div><h1>What shall we work on?</h1><p>Think, write, research and create — all in one place.</p></section>
+  <section class="toolpanel" id="imagePanel"><h2>Image Studio</h2><p>Describe the image you want to create, or choose a picture to prepare an edit request.</p><textarea id="imagePrompt" placeholder="A premium editorial ebook cover about building a small business..." style="border:1px solid var(--line);border-radius:12px;min-height:90px"></textarea><div class="toolrow"><select id="imageRatio"><option>Square · 1:1</option><option>Portrait · 3:4</option><option>Landscape · 16:9</option></select><input type="file" id="imageFile" accept="image/*"><button class="send" id="imageRequest">Prepare image request</button></div><div class="notice"><span class="pill">PROVIDER SETUP REQUIRED</span> Image generation is not connected to the current text-only Worker yet. This panel prepares the request; it will not claim an image was generated.</div></section>
+  <section class="toolpanel" id="ebookPanel"><h2>Ebook Writer</h2><p>Start a structured ebook project. Miracle AI will help build an outline and write it section by section.</p><input id="ebookTitle" placeholder="Ebook title or topic" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);margin-bottom:9px"><textarea id="ebookDetails" placeholder="Audience, purpose, tone, target length and any requirements..." style="border:1px solid var(--line);border-radius:12px;min-height:90px"></textarea><div class="toolrow"><button class="send" id="startEbook">Create ebook outline</button></div></section>
+  <section class="toolpanel" id="researchPanel"><h2>Deep Research</h2><p>Frame a research question and ask for a structured, evidence-conscious report. Verify important claims with primary sources.</p><textarea id="researchQuestion" placeholder="What topic should we investigate? Include country, time period or audience if relevant..." style="border:1px solid var(--line);border-radius:12px;min-height:90px"></textarea><div class="toolrow"><button class="send" id="startResearch">Start research brief</button></div></section>
+  <section class="toolpanel" id="pdfPanel"><h2>PDF Assistant</h2><p>Choose a PDF. Its text will be extracted in your browser and sent to the selected AI provider for analysis.</p><div class="toolrow"><input type="file" id="pdfFile" accept="application/pdf"><button class="send" id="analyzePdf">Analyze PDF</button></div><div class="notice">PDF extraction uses PDF.js from a public CDN. Very large or scanned PDFs may need OCR and may exceed provider context limits.</div></section>
+  <div class="quickgrid" id="quickgrid">
+   <button class="quick" data-prompt="Help me plan and structure a professional ebook."><strong>▤ &nbsp; Write an ebook</strong><small>Plan chapters and develop content</small></button>
+   <button class="quick" data-prompt="Help me research this topic carefully. Separate verified facts from assumptions and identify sources I should check: "><strong>⌕ &nbsp; Research a topic</strong><small>Build a clear research brief</small></button>
+   <button class="quick" data-prompt="Help me improve this writing while preserving its meaning: "><strong>✎ &nbsp; Improve writing</strong><small>Rewrite, polish and proofread</small></button>
+   <button class="quick" data-prompt="Help me understand and summarize this subject: "><strong>✳ &nbsp; Learn something</strong><small>Explain complex ideas simply</small></button>
+  </div>
+  <section id="messages" aria-live="polite"></section>
+ </main>
+ <div class="composer-wrap">
+  <div class="composer"><textarea id="prompt" placeholder="Message Miracle AI..." rows="2"></textarea><div class="composerfoot">
+   <div class="lefttools"><select id="provider" aria-label="AI provider"><option value="auto">Auto · fallback</option><option value="gemini">Gemini</option><option value="groq">Groq</option><option value="openrouter">OpenRouter</option></select><button class="softbtn" id="stopBtn" title="Stop request" disabled>Stop</button></div>
+   <div class="righttools"><button class="softbtn" id="copyLast">Copy last</button><button class="send" id="send">Send ↑</button></div>
+  </div></div><div class="status" id="status">Connected to your Cloudflare text backend · Choose Auto or a provider.</div>
+ </div>
+</section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://bogdggupfthabkkmjxas.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_-Y2Mq_r3y4b91w4pMtEasg_iB0Ll4l2';
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const authGate=document.getElementById('authGate');
+const authForm=document.getElementById('authForm');
+const authMessage=document.getElementById('authMessage');
+let authMode='signin';
+function setAuthMessage(message,isError=false){authMessage.textContent=message;authMessage.classList.toggle('error',isError)}
+function setAuthMode(mode){authMode=mode;const reset=mode==='reset';document.getElementById('authHeading').textContent=reset?'Reset your password':mode==='signup'?'Create your account':'Welcome back';document.getElementById('authDescription').textContent=reset?'We will email you a password-reset link.':mode==='signup'?'Create an account to keep your workspace private.':'Sign in to continue to your workspace.';document.getElementById('authSubmit').textContent=reset?'Send reset link':mode==='signup'?'Create account':'Sign in';document.getElementById('authToggle').textContent=mode==='signup'?'Already have an account? Sign in':'Create an account';document.getElementById('passwordField').classList.toggle('authhidden',reset);document.getElementById('authPassword').required=!reset;document.getElementById('forgotPassword').classList.toggle('authhidden',reset);setAuthMessage('')}
+document.getElementById('authToggle').addEventListener('click',()=>setAuthMode(authMode==='signup'?'signin':'signup'));
+document.getElementById('forgotPassword').addEventListener('click',()=>setAuthMode('reset'));
+authForm.addEventListener('submit',async e=>{e.preventDefault();const email=document.getElementById('authEmail').value.trim();const password=document.getElementById('authPassword').value;const btn=document.getElementById('authSubmit');btn.disabled=true;setAuthMessage('Please wait…');try{let result;if(authMode==='signup'){result=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname}});if(result.error)throw result.error;if(result.data.session){setAuthMessage('Account created. Opening your workspace…')}else{setAuthMessage('Account created. Check your email and tap the confirmation link, then return here to sign in.')}}else if(authMode==='reset'){result=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(result.error)throw result.error;setAuthMessage('If an account exists for that email, a password-reset link has been sent.')}else{result=await supabaseClient.auth.signInWithPassword({email,password});if(result.error)throw result.error;setAuthMessage('Signed in successfully.')}}catch(err){setAuthMessage(err.message||'Authentication failed. Please try again.',true)}finally{btn.disabled=false}});
+async function applySession(session){const signedIn=!!session?.user;authGate.classList.toggle('authhidden',signedIn);document.getElementById('appShell').style.visibility=signedIn?'visible':'hidden';if(signedIn){const email=session.user.email||'Signed-in user';document.getElementById('userEmail').textContent=email;document.getElementById('userLabel').textContent=email.split('@')[0];document.getElementById('userAvatar').textContent=(email[0]||'U').toUpperCase()}else{document.getElementById('appShell').style.visibility='hidden'}}
+document.getElementById('signOutBtn').addEventListener('click',async()=>{const {error}=await supabaseClient.auth.signOut();if(error)statusEl.textContent=error.message;else{history=[];messagesEl.innerHTML='';setAuthMode('signin')}});
+supabaseClient.auth.getSession().then(({data,error})=>{if(error)setAuthMessage(error.message,true);applySession(data?.session)});
+supabaseClient.auth.onAuthStateChange((_event,session)=>applySession(session));
+const WORKER_URL='https://miracle-a-api.miracleomale29.workers.dev';
+const messagesEl=document.getElementById('messages'),promptEl=document.getElementById('prompt'),welcome=document.getElementById('welcome');
+let history=[],lastAnswer='',controller=null;
+const statusEl=document.getElementById('status');
+function addMessage(role,content,provider=''){const box=document.createElement('div');box.className='msg '+role;if(provider){const meta=document.createElement('div');meta.className='meta';meta.textContent=provider;box.appendChild(meta)}const body=document.createElement('div');body.textContent=content;box.appendChild(body);messagesEl.appendChild(box);box.scrollIntoView({behavior:'smooth',block:'end'});return box}
+function showTool(tool){document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tool===tool));document.querySelectorAll('.toolpanel').forEach(p=>p.classList.remove('show'));document.getElementById('quickgrid').style.display=tool==='chat'?'grid':'none';welcome.style.display=tool==='chat'?'block':'none';const panel=document.getElementById(tool+'Panel');if(panel)panel.classList.add('show');document.getElementById('pageTitle').textContent=({chat:'AI Chat',image:'Image Studio',ebook:'Ebook Writer',research:'Deep Research',pdf:'PDF Assistant'})[tool];document.getElementById('sidebar').classList.remove('open')}
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-tool]');if(b)showTool(b.dataset.tool)});
+document.getElementById('menuBtn').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
+async function askAI(text){if(!text.trim())return;history.push({role:'user',content:text});addMessage('user',text);welcome.style.display='none';document.getElementById('quickgrid').style.display='none';promptEl.value='';const sendBtn=document.getElementById('send');sendBtn.disabled=true;document.getElementById('stopBtn').disabled=false;controller=new AbortController();statusEl.textContent='Thinking…';try{const res=await fetch(WORKER_URL+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-24),provider:document.getElementById('provider').value}),signal:controller.signal});const data=await res.json();if(!res.ok)throw new Error(data.error||'Request failed');history.push({role:'assistant',content:data.reply});lastAnswer=data.reply;addMessage('assistant',data.reply,data.provider||'AI');statusEl.textContent='Answered by '+(data.provider||'AI')+'.'}catch(e){if(e.name==='AbortError'){statusEl.textContent='Request stopped.'}else{history.pop();statusEl.textContent='Error: '+e.message;addMessage('assistant','I could not complete that request. '+e.message)}}finally{sendBtn.disabled=false;document.getElementById('stopBtn').disabled=true;controller=null;promptEl.focus()}}
+document.getElementById('send').addEventListener('click',()=>askAI(promptEl.value));
+promptEl.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();askAI(promptEl.value)}});
+document.getElementById('stopBtn').addEventListener('click',()=>controller?.abort());
+document.getElementById('newChat').addEventListener('click',()=>{history=[];lastAnswer='';messagesEl.innerHTML='';welcome.style.display='block';document.getElementById('quickgrid').style.display='grid';showTool('chat');statusEl.textContent='New conversation started.'});
+document.querySelectorAll('.quick').forEach(b=>b.addEventListener('click',()=>{promptEl.value=b.dataset.prompt;promptEl.focus()}));
+document.getElementById('copyLast').addEventListener('click',async()=>{if(!lastAnswer){statusEl.textContent='No AI response to copy yet.';return}try{await navigator.clipboard.writeText(lastAnswer);statusEl.textContent='Last response copied.'}catch{statusEl.textContent='Clipboard permission unavailable.'}});
+document.getElementById('themeToggle').addEventListener('click',()=>{const dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';localStorage.setItem('miracle-theme',dark?'dark':'light')});
+if(localStorage.getItem('miracle-theme')==='dark')document.documentElement.dataset.theme='dark';
+document.getElementById('startEbook').addEventListener('click',()=>{const title=document.getElementById('ebookTitle').value.trim(),details=document.getElementById('ebookDetails').value.trim();if(!title){statusEl.textContent='Enter an ebook title or topic first.';return}showTool('chat');askAI('Act as a professional ebook development assistant. Create a detailed, practical table of contents and chapter plan for this ebook. Do not invent research or citations. Title/topic: '+title+'. Requirements: '+details)});
+document.getElementById('startResearch').addEventListener('click',()=>{const q=document.getElementById('researchQuestion').value.trim();if(!q){statusEl.textContent='Enter a research question first.';return}showTool('chat');askAI('Prepare a rigorous research brief for this question: '+q+'. Clearly distinguish known facts, uncertainties, and claims that need current source verification. Do not fabricate citations or claim to have browsed the web.')});
+document.getElementById('imageRequest').addEventListener('click',()=>{const p=document.getElementById('imagePrompt').value.trim();if(!p){statusEl.textContent='Describe the image first.';return}statusEl.textContent='Image provider is not connected yet. Your prompt is ready to use when image generation is configured.';});
+document.getElementById('analyzePdf').addEventListener('click',async()=>{const file=document.getElementById('pdfFile').files[0];if(!file){statusEl.textContent='Choose a PDF first.';return}if(!window.pdfjsLib){statusEl.textContent='Loading PDF reader…';await loadPdfJs()}try{statusEl.textContent='Extracting PDF text…';const buf=await file.arrayBuffer(),pdf=await pdfjsLib.getDocument({data:buf}).promise;let text='',pages=Math.min(pdf.numPages,35);for(let i=1;i<=pages;i++){const page=await pdf.getPage(i),c=await page.getTextContent();text+=c.items.map(x=>x.str).join(' ')+'\\n'}if(!text.trim())throw new Error('No selectable text found. This may be a scanned PDF requiring OCR.');showTool('chat');askAI('Please analyze this PDF text. Summarize its purpose, key points, important details, inconsistencies and useful next steps. Do not assume omitted pages. Filename: '+file.name+'; pages extracted: '+pages+' of '+pdf.numPages+'.\\n\\n'+text.slice(0,55000))}catch(e){statusEl.textContent='PDF error: '+e.message}});
+function loadPdfJs(){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';resolve()};s.onerror=()=>reject(new Error('Could not load PDF reader. Check your internet connection.'));document.head.appendChild(s)})}
+</script>
+</body></html>
